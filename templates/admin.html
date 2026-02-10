@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Admin Dashboard</h1>
+            <p>Manage feedback submissions</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ stats.total }}</h3>
+                <p>Total Feedback</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ stats.average }}</h3>
+                <p>Average Rating</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ stats.counts[5] }}</h3>
+                <p>5-Star Reviews</p>
+            </div>
+        </div>
+
+        <div class="rating-breakdown">
+            <h2>Rating Distribution</h2>
+            {% for rating in range(5, 0, -1) %}
+                <div class="rating-row">
+                    <span class="rating-label">{{ rating }} ⭐</span>
+                    <div class="rating-bar">
+                        <div class="rating-fill" style="width: {% if stats.total > 0 %}{{ (stats.counts[rating] / stats.total * 100) }}%{% else %}0%{% endif %}"></div>
+                    </div>
+                    <span class="rating-count">{{ stats.counts[rating] }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="feedback-list">
+            <h2>All Feedback</h2>
+            {% if feedbacks %}
+                {% for feedback in feedbacks %}
+                    <div class="feedback-card">
+                        <div class="feedback-header">
+                            <div>
+                                <h3>{{ feedback['name'] }}</h3>
+                                <p class="feedback-meta">
+                                    {% if feedback['email'] %}{{ feedback['email'] }} • {% endif %}
+                                    {{ feedback['timestamp'] }}
+                                </p>
+                            </div>
+                            <div class="feedback-rating">
+                                {% for star in range(feedback['rating']) %}⭐{% endfor %}
+                            </div>
+                        </div>
+                        <p class="feedback-message">{{ feedback['message'] }}</p>
+                        <a href="{{ url_for('delete', feedback_id=feedback['id']) }}" 
+                           class="btn-delete" 
+                           onclick="return confirm('Are you sure you want to delete this feedback?')">
+                            Delete
+                        </a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-feedback">No feedback submitted yet.</p>
+            {% endif %}
+        </div>
+
+        <footer>
+            <a href="{{ url_for('index') }}" class="admin-link">← Back to Feedback Form</a>
+        </footer>
+    </div>
+</body>
+</html>
